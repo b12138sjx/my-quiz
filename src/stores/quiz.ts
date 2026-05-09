@@ -10,6 +10,13 @@ export const useQuizStore = defineStore('quiz', () => {
   const answers = ref<Option[]>([])
   const outcome = ref<CalcOutcome | null>(null)
 
+  // 支付状态：记录已支付的题库 id，避免重复支付
+  const paidQuizId = ref<string | null>(null)
+
+  function markPaid(id: string) {
+    paidQuizId.value = id
+  }
+
   // 加载题库（不会自动重置进度，由 startQuiz 控制）
   function loadQuiz(id: string): boolean {
     const q = getQuiz(id)
@@ -62,10 +69,12 @@ export const useQuizStore = defineStore('quiz', () => {
     answers,
     outcome,
     result,
+    paidQuizId,
     loadQuiz,
     startQuiz,
     answer,
     isFinished,
+    markPaid,
     progress,
   }
 })

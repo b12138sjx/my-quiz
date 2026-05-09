@@ -36,7 +36,7 @@ async function choose(option: Option, idx: number) {
   animating.value = false
 
   if (store.isFinished()) {
-    router.push(`/q/${quizId.value}/result`)
+    router.push(`/q/${quizId.value}/pay`)
   }
 }
 

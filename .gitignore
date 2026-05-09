@@ -12,6 +12,11 @@ dist
 dist-ssr
 *.local
 
+# 环境变量/凭据文件（.env.example 作为模板可以提交）
+.env
+.env.*
+!.env.example
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
