@@ -15,11 +15,6 @@ if (!store.result || !store.quiz || store.quiz.id !== quizId.value) {
   router.replace(`/q/${quizId.value}`)
 }
 
-// 未支付则跳回支付页（防止直接通过 URL 绕过支付墙）
-if (store.result && store.quiz && store.paidQuizId !== quizId.value) {
-  router.replace(`/q/${quizId.value}/pay`)
-}
-
 const result = computed(() => store.result!)
 const quiz = computed(() => store.quiz!)
 const idParts = computed(() => store.outcome?.idParts ?? [])
