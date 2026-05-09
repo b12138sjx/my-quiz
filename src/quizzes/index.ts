@@ -2,6 +2,7 @@
 
 import type { Quiz } from '@/engine/scorer'
 import relationship from './relationship.json'
+import career from './career.json'
 import personality from './personality.json'
 
 // 题库列表的展示顺序 = 数组顺序
@@ -9,6 +10,7 @@ import personality from './personality.json'
 // 这里通过 unknown 做一次强转，由 JSON schema 自身保证维度对的元素数量。
 const QUIZZES: Quiz[] = [
   relationship as unknown as Quiz,
+  career as unknown as Quiz,
   personality as unknown as Quiz,
 ]
 

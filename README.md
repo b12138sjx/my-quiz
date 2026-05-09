@@ -2,7 +2,8 @@
 
 一个基于 Vue 3 + Vite + Pinia 的 H5 测评应用，已内置：
 
-- 💞 **测测你和他/她应该如何发展**：20 题 MBTI 式情感关系测评，4 个维度组合出 16 种结果
+- 💞 **测测你和他/她应该如何发展**：20 题 MBTI 式情感关系测评，4 个维度 → 16 种结果
+- 💼 **能测一下我适合干什么职业吗？**：25 题 MBTI 式职业方向测评，5 个维度 → 32 种结果
 - 🔮 **你的隐藏人格是什么？**：MBTI 风格性格测评
 
 整体设计成「**多题库可扩展**」的结构，新增一套测评只需要写一份 JSON。
@@ -23,6 +24,7 @@ src/
 ├─ quizzes/              所有题库都放在这里
 │  ├─ index.ts           题库注册表
 │  ├─ relationship.json  关系发展测评
+│  ├─ career.json        职业方向测评
 │  └─ personality.json   人格测评
 ├─ stores/quiz.ts        Pinia 状态：当前题库、答案、结果
 └─ pages/
@@ -48,7 +50,8 @@ src/
      "bgGradient": "linear-gradient(135deg, #...)",   // 题库主题色
 
      "dimensions": [["X", "Y"], ["A", "B"]],          // 任意对数；每对取分高的一边
-     "tieBreaker": "second",                          // 平分时取第二个标签（更保守）
+     "tieBreaker": "second",                          // 平分策略：'first' / 'second'，
+                                                      // 也可以传数组，对每对维度独立指定保守标签：["Y","B"]
      "resultIdSeparator": "-",                        // 结果 id 拼接符，"" 即可省略
      "dimensionsMeta": {                              // 可选；用于结果页深度解读
        "X": { "name": "...", "desc": "...", "strength": "...", "risk": "...", "tip": "..." },
@@ -74,8 +77,10 @@ src/
          "description": "...",
          "tags": ["...", "..."],
          "color": "#FF6B9D",
-         "advice": "...",         // 可选，会单独显示一栏
-         "oneLiner": "..."        // 可选，"你可以这样说"
+         "advice": "...",                   // 可选，"行动建议" 区块
+         "oneLiner": "...",                 // 可选，"你可以这样说" 区块
+         "fitJobs": ["...", "..."],         // 可选，"适合你的职业方向" 标签
+         "unfitJobs": ["...", "..."]        // 可选，"不太适合你的工作"
        }
      ]
    }
@@ -85,7 +90,7 @@ src/
 
    ```ts
    import friendship from './friendship.json'
-   const QUIZZES: Quiz[] = [relationship, personality, friendship as Quiz]
+   const QUIZZES: Quiz[] = [relationship, career, personality, friendship as unknown as Quiz]
    ```
 
 4. 完成。题库会自动出现在大厅页，无需修改任何页面代码。

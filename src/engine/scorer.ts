@@ -36,6 +36,8 @@ export interface QuizResult {
   advice?: string
   oneLiner?: string
   famous?: string
+  fitJobs?: string[]
+  unfitJobs?: string[]
 }
 
 export interface Quiz {
@@ -47,8 +49,9 @@ export interface Quiz {
   // 维度对组配置；每对里前者与后者互斥取分高的一个
   // 不传则使用 MBTI 默认 [E,I][S,N][T,F][J,P]，向下兼容旧题库
   dimensions?: [string, string][]
-  // 平分时取哪一侧；默认 "second"（更保守的一侧）
-  tieBreaker?: 'first' | 'second'
+  // 平分时取哪一侧。默认 "second"（更保守的一侧）。
+  // 也可以传与 dimensions 等长的数组，对每对维度独立指定平分时取哪个标签，例如 ["D","R","X","S","G"]
+  tieBreaker?: 'first' | 'second' | string[]
   // 结果 ID 的拼接分隔符，例如 "-"；默认空字符串
   resultIdSeparator?: string
   // 标签 → 元信息映射，用于在结果页展示每个维度的优势/风险/建议
@@ -97,11 +100,12 @@ export function calcResult(answers: Option[], quiz: Quiz): CalcOutcome {
   }
 
   // 2. 每对维度取胜者
-  const idParts = dims.map(([a, b]) => {
+  const idParts = dims.map(([a, b], i) => {
     const va = totals[a] ?? 0
     const vb = totals[b] ?? 0
     if (va > vb) return a
     if (vb > va) return b
+    if (Array.isArray(tie)) return tie[i] ?? b
     return tie === 'first' ? a : b
   })
   const resultId = idParts.join(sep)

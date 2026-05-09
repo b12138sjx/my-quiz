@@ -15,6 +15,11 @@ if (!store.result || !store.quiz || store.quiz.id !== quizId.value) {
   router.replace(`/q/${quizId.value}`)
 }
 
+// 未支付则跳回支付页（防止直接通过 URL 绕过支付墙）
+if (store.result && store.quiz && store.paidQuizId !== quizId.value) {
+  router.replace(`/q/${quizId.value}/pay`)
+}
+
 const result = computed(() => store.result!)
 const quiz = computed(() => store.quiz!)
 const idParts = computed(() => store.outcome?.idParts ?? [])
@@ -54,6 +59,16 @@ const axisStats = computed(() => {
 
 const showContent = ref(false)
 const copied = ref(false)
+const showAllResults = ref(false)
+
+// 默认显示当前结果 + 5 个其他类型，类型多时折叠剩余
+const visibleResults = computed(() => {
+  if (showAllResults.value) return quiz.value.results
+  if (quiz.value.results.length <= 6) return quiz.value.results
+  const cur = quiz.value.results.filter((r) => r.id === result.value.id)
+  const others = quiz.value.results.filter((r) => r.id !== result.value.id).slice(0, 5)
+  return [...cur, ...others]
+})
 
 onMounted(() => {
   setTimeout(() => (showContent.value = true), 80)
@@ -170,6 +185,30 @@ async function share() {
         </div>
       </section>
 
+      <!-- 适合职业 / 不适合职业（仅当题库提供） -->
+      <section v-if="result.fitJobs && result.fitJobs.length" class="block">
+        <h3 class="block-title">🎯 适合你的职业方向</h3>
+        <div class="job-grid">
+          <span
+            v-for="job in result.fitJobs"
+            :key="job"
+            class="job-chip fit"
+            :style="{ borderColor: accent, color: accent }"
+          >{{ job }}</span>
+        </div>
+      </section>
+
+      <section v-if="result.unfitJobs && result.unfitJobs.length" class="block">
+        <h3 class="block-title">🚫 不太适合你的工作</h3>
+        <div class="job-grid">
+          <span
+            v-for="job in result.unfitJobs"
+            :key="job"
+            class="job-chip unfit"
+          >{{ job }}</span>
+        </div>
+      </section>
+
       <!-- 行动建议 -->
       <section v-if="result.advice" class="block">
         <h3 class="block-title">💡 给你的行动建议</h3>
@@ -195,10 +234,19 @@ async function share() {
 
       <!-- 其他结果预览 -->
       <div class="other-results">
-        <p class="other-title">所有 {{ quiz.results.length }} 种类型</p>
+        <div class="other-head">
+          <p class="other-title">所有 {{ quiz.results.length }} 种类型</p>
+          <button
+            v-if="quiz.results.length > 6"
+            class="other-toggle"
+            @click="showAllResults = !showAllResults"
+          >
+            {{ showAllResults ? '收起 ▴' : '展开全部 ▾' }}
+          </button>
+        </div>
         <div class="other-list">
           <div
-            v-for="r in quiz.results"
+            v-for="r in visibleResults"
             :key="r.id"
             class="other-item"
             :class="{ current: r.id === result.id }"
@@ -471,6 +519,37 @@ async function share() {
   margin: 0;
 }
 
+/* 适合 / 不适合职业 */
+.job-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.job-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 99px;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1.5px solid;
+  background: #fff;
+  line-height: 1.3;
+}
+
+.job-chip.fit { background: transparent; }
+
+.job-chip.unfit {
+  background: #fff5f3;
+  border-color: #f3c2bc;
+  color: #c0533f;
+  text-decoration: line-through;
+  text-decoration-color: rgba(192,83,63,0.45);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 2px;
+}
+
 /* 推荐说出口的话 */
 .one-liner blockquote {
   margin: 0;
@@ -531,12 +610,29 @@ async function share() {
   box-shadow: 0 4px 16px rgba(76, 39, 110, 0.06);
 }
 
+.other-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0 0 14px;
+}
+
 .other-title {
   font-size: 13px;
   color: #9784c0;
   font-weight: 700;
-  margin: 0 0 14px;
+  margin: 0;
   letter-spacing: 0.5px;
+}
+
+.other-toggle {
+  background: none;
+  border: none;
+  color: #764ba2;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
 }
 
 .other-list {
